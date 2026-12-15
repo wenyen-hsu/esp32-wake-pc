@@ -30,11 +30,12 @@ void test_wake_without_caffeinate_types_password_only() {
   TEST_ASSERT_EQUAL(0, count(s, Kind::Chord));
 }
 
-void test_wake_with_caffeinate_opens_terminal_and_runs_command() {
+void test_wake_with_caffeinate_opens_terminal_by_hotkey_and_runs_command() {
   Steps s = buildWake("pw", Caffeinate{true, 3600}, Delays{});
   TEST_ASSERT_EQUAL(1, count(s, Kind::Chord));
-  TEST_ASSERT_EQUAL_UINT8(kModGui, s[0 + 4 + 1].mods);  // chord follows the post-password delay
-  TEST_ASSERT_TRUE(hasType(s, "Terminal"));
+  TEST_ASSERT_EQUAL_UINT8(0x0D, s[5].mods);  // Ctrl+Option+Cmd, right after the post-password delay
+  TEST_ASSERT_EQUAL_UINT8(0x17, s[5].key);   // T
+  TEST_ASSERT_FALSE(hasType(s, "Terminal"));  // no Spotlight typing any more
   TEST_ASSERT_TRUE(hasType(s, "caffeinate -dimsu -t 3600 </dev/null >/dev/null 2>&1 & disown; exit"));
 }
 
@@ -46,7 +47,7 @@ void test_caffeinate_until_stopped_has_no_timeout() {
 void test_standalone_caffeinate_has_no_password() {
   Steps s = buildCaffeinate(Caffeinate{true, 60}, Delays{});
   TEST_ASSERT_EQUAL(0, count(s, Kind::TapShift));
-  TEST_ASSERT_TRUE(hasType(s, "Terminal"));
+  TEST_ASSERT_EQUAL(1, count(s, Kind::Chord));
 }
 
 void test_stop_caffeinate_kills_it() {
@@ -89,7 +90,7 @@ void test_keymap_us_layout() {
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_wake_without_caffeinate_types_password_only);
-  RUN_TEST(test_wake_with_caffeinate_opens_terminal_and_runs_command);
+  RUN_TEST(test_wake_with_caffeinate_opens_terminal_by_hotkey_and_runs_command);
   RUN_TEST(test_caffeinate_until_stopped_has_no_timeout);
   RUN_TEST(test_standalone_caffeinate_has_no_password);
   RUN_TEST(test_stop_caffeinate_kills_it);

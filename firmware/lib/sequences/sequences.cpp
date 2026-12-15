@@ -7,13 +7,10 @@ Step delayStep(uint32_t ms) { return Step{Kind::Delay, ms, "", 0, 0}; }
 Step typeStep(const std::string &text) { return Step{Kind::Type, 0, text, 0, 0}; }
 Step enterStep() { return Step{Kind::Enter, 0, "", 0, 0}; }
 
-// Spotlight -> Terminal, ready for a command.
+// Global hotkey -> new Terminal window, ready for a command.
 Steps openTerminal(const Delays &d) {
   return {
-      Step{Kind::Chord, 0, "", kModGui, kKeySpace},
-      delayStep(d.spotlightMs),
-      typeStep("Terminal"),
-      enterStep(),
+      Step{Kind::Chord, 0, "", kTerminalHotkeyMods, kKeyT},
       delayStep(d.terminalOpenMs),
   };
 }

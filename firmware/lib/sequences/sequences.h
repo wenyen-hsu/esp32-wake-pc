@@ -7,8 +7,12 @@
 
 namespace seq {
 
+constexpr uint8_t kModCtrl = 0x01;
+constexpr uint8_t kModAlt = 0x04;  // Option
 constexpr uint8_t kModGui = 0x08;  // left Cmd
-constexpr uint8_t kKeySpace = 0x2C;
+constexpr uint8_t kKeyT = 0x17;
+// Global hotkey served by mac-helper/ (Ctrl+Option+Cmd+T) that opens a fresh Terminal window.
+constexpr uint8_t kTerminalHotkeyMods = kModCtrl | kModAlt | kModGui;
 
 enum class Kind { TapShift, Delay, Type, Enter, Chord };
 
@@ -23,8 +27,7 @@ struct Step {
 struct Delays {
   uint32_t afterWakeMs = 1500;      // Shift tap -> password
   uint32_t afterPasswordMs = 4000;  // Enter -> desktop usable
-  uint32_t spotlightMs = 700;       // Cmd+Space -> typing
-  uint32_t terminalOpenMs = 2000;   // launch Terminal -> typing
+  uint32_t terminalOpenMs = 1500;   // hotkey -> Terminal ready for typing
   uint32_t afterCommandMs = 500;    // command Enter -> done
 };
 

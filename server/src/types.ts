@@ -3,7 +3,6 @@ import { z } from "zod";
 export const delaysSchema = z.object({
   afterWakeMs: z.number().int().min(200).max(10_000),
   afterPasswordMs: z.number().int().min(500).max(20_000),
-  spotlightMs: z.number().int().min(200).max(5_000),
   terminalOpenMs: z.number().int().min(500).max(10_000),
   afterCommandMs: z.number().int().min(100).max(5_000),
 });
@@ -23,8 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   delays: {
     afterWakeMs: 1500,
     afterPasswordMs: 4000,
-    spotlightMs: 700,
-    terminalOpenMs: 2000,
+    terminalOpenMs: 1500,
     afterCommandMs: 500,
   },
 };
@@ -42,6 +40,7 @@ export interface EspState {
   readonly ble: boolean;
   readonly busy: boolean;
   readonly rssi: number | null;
+  readonly bleDrops?: number;
   readonly lastSeen: number | null;
 }
 

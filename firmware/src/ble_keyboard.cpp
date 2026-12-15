@@ -24,15 +24,21 @@ const uint8_t kReportMap[] = {
 NimBLEServer *server = nullptr;
 NimBLECharacteristic *input = nullptr;
 volatile bool isConnected = false;
+volatile uint32_t drops = 0;
+uint32_t lastAdvCheck = 0;
 
 class Callbacks : public NimBLEServerCallbacks {
   void onConnect(NimBLEServer *, NimBLEConnInfo &info) override {
     isConnected = true;
     Serial.printf("[ble] connected %s\n", info.getAddress().toString().c_str());
+    // 15-30 ms interval, no latency, 4 s supervision timeout: responsive, and tolerant of Wi-Fi
+    // using the shared radio for a few events.
+    server->updateConnParams(info.getConnHandle(), 12, 24, 0, 400);
   }
   void onDisconnect(NimBLEServer *, NimBLEConnInfo &, int reason) override {
     isConnected = false;
-    Serial.printf("[ble] disconnected reason=%d, advertising again\n", reason);
+    drops = drops + 1;
+    Serial.printf("[ble] disconnected reason=%d (drop #%u), advertising again\n", reason, (unsigned)drops);
     NimBLEDevice::startAdvertising();
   }
   void onAuthenticationComplete(NimBLEConnInfo &info) override {
@@ -71,12 +77,25 @@ void begin(const char *name) {
 
   NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
   adv->setAppearance(0x03C1);  // keyboard
+  adv->setMinInterval(32);     // 20 ms: lets the Mac find us quickly after sleep or a drop
+  adv->setMaxInterval(48);     // 30 ms
   adv->addServiceUUID(hid.getHidService()->getUUID());
   adv->start();
   Serial.printf("[ble] advertising as '%s'\n", name);
 }
 
 bool connected() { return isConnected; }
+uint32_t dropCount() { return drops; }
+
+void tick() {
+  if (isConnected || millis() - lastAdvCheck < 2000) return;
+  lastAdvCheck = millis();
+  NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
+  if (!adv->isAdvertising()) {
+    Serial.println("[ble] watchdog: not advertising while disconnected, restarting");
+    adv->start();
+  }
+}
 
 void tapShift() { tap(0, kKeyLeftShift, 40); }
 void pressEnter() { tap(0, kKeyEnter, 30); }

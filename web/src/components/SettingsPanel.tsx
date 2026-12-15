@@ -4,9 +4,8 @@ import type { Delays, Settings } from "../types";
 
 const DELAY_FIELDS: readonly { readonly key: keyof Delays; readonly label: string }[] = [
   { key: "afterWakeMs", label: "Shift → password (ms)" },
-  { key: "afterPasswordMs", label: "Login → Spotlight (ms)" },
-  { key: "spotlightMs", label: "Spotlight open (ms)" },
-  { key: "terminalOpenMs", label: "Terminal open (ms)" },
+  { key: "afterPasswordMs", label: "Login → Terminal hotkey (ms)" },
+  { key: "terminalOpenMs", label: "Hotkey → Terminal ready (ms)" },
   { key: "afterCommandMs", label: "After command (ms)" },
 ];
 

@@ -13,6 +13,7 @@ namespace server_link {
 namespace {
 constexpr uint32_t kStatusEveryMs = 5000;
 constexpr uint32_t kMaxCaffeinateSecs = 24UL * 3600;
+constexpr uint32_t kWakeBleWaitMs = 10000;  // the Mac may still be reconnecting when Wake is pressed
 
 WebSocketsClient ws;
 uint32_t lastStatusAt = 0;
@@ -31,6 +32,7 @@ void sendStatus() {
   doc["type"] = "status";
   doc["ble"] = ble_kb::connected();
   doc["busy"] = runner::busy();
+  doc["bleDrops"] = ble_kb::dropCount();
   doc["rssi"] = WiFi.RSSI();
   doc["uptime"] = millis() / 1000;
   send(doc);
@@ -51,7 +53,6 @@ seq::Delays readDelays(JsonVariantConst v) {
   seq::Delays d;
   d.afterWakeMs = v["afterWakeMs"] | d.afterWakeMs;
   d.afterPasswordMs = v["afterPasswordMs"] | d.afterPasswordMs;
-  d.spotlightMs = v["spotlightMs"] | d.spotlightMs;
   d.terminalOpenMs = v["terminalOpenMs"] | d.terminalOpenMs;
   d.afterCommandMs = v["afterCommandMs"] | d.afterCommandMs;
   return d;
@@ -83,12 +84,14 @@ void onCommand(const char *payload) {
   seq::Steps steps;
   if (!buildFor(type, doc["params"], steps)) return reply("error", id.c_str(), "unknown command");
   if (runner::busy()) return reply("error", id.c_str(), "busy");
-  if (!ble_kb::connected()) return reply("error", id.c_str(), "ble not connected to the Mac");
+  const bool isWake = type == "wake";
+  if (!isWake && !ble_kb::connected()) return reply("error", id.c_str(), "ble not connected to the Mac");
 
   reply("ack", id.c_str());
-  runner::start(std::move(steps), [id](bool ok, const char *msg) {
-    reply(ok ? "done" : "error", id.c_str(), ok ? nullptr : msg);
-  });
+  runner::start(
+      std::move(steps),
+      [id](bool ok, const char *msg) { reply(ok ? "done" : "error", id.c_str(), ok ? nullptr : msg); },
+      isWake ? kWakeBleWaitMs : 0);
 }
 
 void onEvent(WStype_t type, uint8_t *payload, size_t) {

@@ -17,7 +17,7 @@ const base: AppState = {
   caffeinate: { active: false, until: null },
   settings: {
     caffeinateOnWake: true, caffeinateMinutes: 60,
-    delays: { afterWakeMs: 1500, afterPasswordMs: 4000, spotlightMs: 700, terminalOpenMs: 2000, afterCommandMs: 500 },
+    delays: { afterWakeMs: 1500, afterPasswordMs: 4000, terminalOpenMs: 2000, afterCommandMs: 500 },
   },
   log: [],
 };
@@ -74,13 +74,14 @@ describe("Actions", () => {
     expect(apiMock.stopCaffeinate).toHaveBeenCalled();
   });
 
-  test("buttons are disabled when the ESP is offline or Bluetooth is down", () => {
+  test("all buttons are disabled when the ESP is offline; only Wake stays enabled when Bluetooth is down", () => {
     const offline: AppState = { ...base, esp: { ...base.esp, online: false } };
     const { unmount } = render(<Actions state={offline} />);
     expect(screen.getByRole("button", { name: "Wake Mac" })).toBeDisabled();
     unmount();
     render(<Actions state={{ ...base, esp: { ...base.esp, ble: false } }} />);
-    expect(screen.getByRole("button", { name: "Wake Mac" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Wake Mac" })).toBeEnabled(); // Wake waits for the link
+    expect(screen.getByRole("button", { name: "Sleep Mac" })).toBeDisabled();
     expect(screen.getByText(/isn't linked over Bluetooth/)).toBeInTheDocument();
   });
 

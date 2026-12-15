@@ -35,6 +35,7 @@ void loop() {
   wasUp = up;
   if (!up && millis() - lastWifiAttempt > kWifiRetryMs) connectWifi();
 
+  ble_kb::tick();
   runner::tick();
   if (up) server_link::loop();
 
@@ -57,8 +58,9 @@ void loop() {
       }
       Serial.printf("scan: %d networks, configured ssid %s\n", n, found ? "FOUND" : "NOT FOUND (5GHz-only or wrong name?)");
     } else if (line == "status") {
-      Serial.printf("wifi=%d ip=%s gw=%s rssi=%d ws=%d ble=%d busy=%d server=%s:%d\n", up, WiFi.localIP().toString().c_str(),
+      Serial.printf("wifi=%d ip=%s gw=%s rssi=%d ws=%d ble=%d drops=%u busy=%d server=%s:%d\n", up, WiFi.localIP().toString().c_str(),
                     WiFi.gatewayIP().toString().c_str(), WiFi.RSSI(), server_link::connected(), ble_kb::connected(),
+                    (unsigned)ble_kb::dropCount(),
                     runner::busy(), SERVER_HOST, (int)SERVER_PORT);
     }
   }

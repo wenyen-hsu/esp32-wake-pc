@@ -1,7 +1,6 @@
 export interface Delays {
   readonly afterWakeMs: number;
   readonly afterPasswordMs: number;
-  readonly spotlightMs: number;
   readonly terminalOpenMs: number;
   readonly afterCommandMs: number;
 }
@@ -15,6 +14,7 @@ export interface EspState {
   readonly ble: boolean;
   readonly busy: boolean;
   readonly rssi: number | null;
+  readonly bleDrops?: number;
   readonly lastSeen: number | null;
 }
 export interface LogEntry { readonly ts: number; readonly level: "info" | "error"; readonly msg: string }

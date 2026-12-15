@@ -14,7 +14,9 @@ export function Actions({ state }: { readonly state: AppState }) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const ready = esp.online && esp.ble && !esp.busy && pending === null;
+  const idle = esp.online && !esp.busy && pending === null;
+  const ready = idle && esp.ble; // typing into the Mac needs the Bluetooth link
+  const wakeReady = idle;        // Wake waits for the Mac to (re)connect, so it only needs the ESP
 
   async function run(name: string, fn: () => Promise<unknown>) {
     setPending(name);
@@ -30,7 +32,7 @@ export function Actions({ state }: { readonly state: AppState }) {
 
   return (
     <section className="card" aria-label="Actions">
-      <button className="primary big" disabled={!ready} onClick={() => run("wake", () => api.wake({ caffeinate, minutes }))}>
+      <button className="primary big" disabled={!wakeReady} onClick={() => run("wake", () => api.wake({ caffeinate, minutes }))}>
         {pending === "wake" ? "Waking…" : "Wake Mac"}
       </button>
 
@@ -58,7 +60,7 @@ export function Actions({ state }: { readonly state: AppState }) {
       <button className="danger" disabled={!ready} onClick={() => run("sleep", () => api.sleep())}>
         {pending === "sleep" ? "Sleeping…" : "Sleep Mac"}
       </button>
-      {!esp.ble && esp.online && <p className="muted">The Mac isn't linked over Bluetooth. Open the lid or reconnect "WakeKey".</p>}
+      {!esp.ble && esp.online && <p className="muted">The Mac isn't linked over Bluetooth. Wake will wait up to 10 s for it to reconnect.</p>}
       {error && <p role="alert" className="error">{error}</p>}
     </section>
   );

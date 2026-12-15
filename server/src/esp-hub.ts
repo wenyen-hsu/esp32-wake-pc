@@ -12,6 +12,7 @@ const messageSchema = z.discriminatedUnion("type", [
     type: z.literal("status"),
     ble: z.boolean(),
     busy: z.boolean(),
+    bleDrops: z.number().optional(),
     rssi: z.number().nullable().optional(),
   }),
   z.object({ type: z.literal("ack"), id: z.string() }),
@@ -74,7 +75,7 @@ export class EspHub {
         this.store.setEsp({ lastSeen });
         break;
       case "status":
-        this.store.setEsp({ ble: msg.ble, busy: msg.busy, rssi: msg.rssi ?? null, lastSeen });
+        this.store.setEsp({ ble: msg.ble, busy: msg.busy, rssi: msg.rssi ?? null, bleDrops: msg.bleDrops ?? 0, lastSeen });
         break;
       case "ack":
         this.pending.get(msg.id)?.onAck();

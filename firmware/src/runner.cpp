@@ -10,6 +10,8 @@ seq::Steps steps;
 size_t index = 0;
 bool running = false;
 uint32_t resumeAt = 0;
+uint32_t bleDeadline = 0;
+bool started = false;
 DoneFn onDone;
 
 void finish(bool ok, const char *msg) {
@@ -32,15 +34,17 @@ void execute(const seq::Step &s) {
 
 bool busy() { return running; }
 
-bool start(seq::Steps next, DoneFn done) {
+bool start(seq::Steps next, DoneFn done, uint32_t waitForBleMs) {
   if (running) return false;
-  if (!ble_kb::connected()) {
+  if (!ble_kb::connected() && waitForBleMs == 0) {
     if (done) done(false, "ble not connected to the Mac");
     return true;  // handled (failed fast)
   }
   steps = std::move(next);
   index = 0;
   resumeAt = 0;
+  started = false;
+  bleDeadline = millis() + waitForBleMs;
   onDone = std::move(done);
   running = true;
   return true;
@@ -48,8 +52,13 @@ bool start(seq::Steps next, DoneFn done) {
 
 void tick() {
   if (!running) return;
-  if (!ble_kb::connected()) return finish(false, "ble disconnected mid-sequence");
+  if (!ble_kb::connected()) {
+    if (started) return finish(false, "ble disconnected mid-sequence");
+    if ((int32_t)(millis() - bleDeadline) >= 0) return finish(false, "ble not connected to the Mac");
+    return;  // still waiting for the Mac to (re)connect
+  }
   if ((int32_t)(millis() - resumeAt) < 0) return;
+  started = true;
   if (index >= steps.size()) return finish(true, "ok");
   execute(steps[index++]);
 }
