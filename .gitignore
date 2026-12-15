@@ -6,3 +6,5 @@ dist/
 firmware/include/secrets.h
 server/data/
 .DS_Store
+e2e/test-results/
+e2e/playwright-report/

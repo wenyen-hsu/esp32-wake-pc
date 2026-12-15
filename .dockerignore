@@ -1,0 +1,9 @@
+**/node_modules
+**/.pio
+firmware
+e2e
+docs
+.env
+.git
+server/data
+web/dist

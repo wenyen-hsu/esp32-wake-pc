@@ -1,0 +1,12 @@
+services:
+  wakepc:
+    build: .
+    container_name: wakepc
+    restart: unless-stopped
+    env_file: .env          # only ESP_TOKEN and UI_PIN are read
+    ports:
+      - "8787:8787"         # ESP32 dials in over the LAN; tailscale serve proxies the UI
+    volumes:
+      - wakepc-data:/data
+volumes:
+  wakepc-data:
