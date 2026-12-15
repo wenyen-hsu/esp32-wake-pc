@@ -12,7 +12,6 @@ uint32_t lastWifiAttempt = 0;
 
 void connectWifi() {
   WiFi.mode(WIFI_STA);
-  WiFi.setTxPower(WIFI_POWER_8_5dBm);  // C3 SuperMini-style boards often fail to join at full power
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   lastWifiAttempt = millis();

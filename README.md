@@ -9,12 +9,13 @@ served over Tailscale. See `docs/PLAN.md` for the design.
 - `server/` Bun + TypeScript (`bun test`). ESP connects out over WebSocket `/esp`.
 - `web/` React + Vite (`bun run test`, `bun run build`).
 - `e2e/` Playwright with a simulated ESP (`bunx playwright test`).
+- `mac-helper/` installs the Ctrl+Option+Cmd+T "open Terminal" hotkey the ESP presses (`./mac-helper/install.sh`, `uninstall.sh` to remove).
 - `deploy/deploy.sh` rsync + `docker compose up` on `homeserver` + `tailscale serve --https=8443`.
 
 ## Setup
 1. `cp .env.example .env` and fill it in (never committed).
 2. Firmware: `cd firmware && pio run -t upload` (flashes with `--no-stub`, needed for the C3 USB port).
-3. Pair "WakeKey" in macOS Bluetooth settings once.
+3. Pair "WakeKey" in macOS Bluetooth settings once, then run `./mac-helper/install.sh` on the Mac.
 4. `./deploy/deploy.sh`, then open `https://homeserver.<tailnet>.ts.net:8443`.
 
 ## Serial commands (debug)
