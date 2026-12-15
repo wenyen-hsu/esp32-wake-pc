@@ -80,6 +80,7 @@ bool connected() { return isConnected; }
 
 void tapShift() { tap(0, kKeyLeftShift, 40); }
 void pressEnter() { tap(0, kKeyEnter, 30); }
+void chord(uint8_t mods, uint8_t key) { tap(mods, key, 40); }
 
 void typeText(const char *text, uint16_t perKeyMs) {
   for (const char *p = text; *p; p++) {

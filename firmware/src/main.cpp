@@ -1,55 +1,48 @@
-// Phase 0 spike: BLE keyboard driven from serial. Proves Bluetooth wakes a sleeping Mac.
 #include <Arduino.h>
+#include <WiFi.h>
 
 #include "ble_keyboard.h"
+#include "runner.h"
 #include "secrets.h"
+#include "server_link.h"
 
-static unsigned long wakeAtMs = 0;  // 0 = no scheduled wake
+namespace {
+constexpr uint32_t kWifiRetryMs = 15000;
+uint32_t lastWifiAttempt = 0;
 
-static void help() {
-  Serial.println("commands: status | shift | enter | type <text> | wake <delay_ms> | after <seconds> | help");
+void connectWifi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  lastWifiAttempt = millis();
+  Serial.printf("[wifi] connecting to %s\n", WIFI_SSID);
 }
-
-static void runWake(long waitMs) {
-  Serial.printf("wake: shift, wait %ldms, password, enter (ble=%s)\n", waitMs,
-                ble_kb::connected() ? "yes" : "no");
-  ble_kb::tapShift();
-  delay(waitMs);
-  ble_kb::typeText(MAC_PASSWORD);
-  ble_kb::pressEnter();
-  Serial.println("wake: done");
-}
+}  // namespace
 
 void setup() {
   Serial.begin(115200);
-  delay(1500);
+  delay(1000);
   ble_kb::begin("WakeKey");
-  help();
+  connectWifi();
+  server_link::begin();
 }
 
 void loop() {
-  if (wakeAtMs && (long)(millis() - wakeAtMs) >= 0) {
-    wakeAtMs = 0;
-    runWake(3000);
+  static bool wasUp = false;
+  bool up = WiFi.status() == WL_CONNECTED;
+  if (up && !wasUp) Serial.printf("[wifi] up %s\n", WiFi.localIP().toString().c_str());
+  wasUp = up;
+  if (!up && millis() - lastWifiAttempt > kWifiRetryMs) connectWifi();
+
+  runner::tick();
+  if (up) server_link::loop();
+
+  if (Serial.available()) {
+    String line = Serial.readStringUntil('\n');
+    line.trim();
+    if (line == "status") {
+      Serial.printf("wifi=%d ble=%d busy=%d\n", up, ble_kb::connected(), runner::busy());
+    }
   }
-  if (!Serial.available()) return;
-  String line = Serial.readStringUntil('\n');
-  line.trim();
-  if (line == "status") {
-    Serial.printf("ble connected: %s\n", ble_kb::connected() ? "yes" : "no");
-  } else if (line == "shift") {
-    ble_kb::tapShift();
-  } else if (line == "enter") {
-    ble_kb::pressEnter();
-  } else if (line.startsWith("type ")) {
-    ble_kb::typeText(line.substring(5).c_str());
-  } else if (line.startsWith("wake")) {
-    runWake(line.length() > 5 ? line.substring(5).toInt() : 1500);
-  } else if (line.startsWith("after ")) {
-    long sec = line.substring(6).toInt();
-    wakeAtMs = millis() + sec * 1000UL;
-    Serial.printf("scheduled wake in %lds\n", sec);
-  } else {
-    help();
-  }
+  delay(2);
 }
