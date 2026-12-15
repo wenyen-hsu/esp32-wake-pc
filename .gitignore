@@ -1,0 +1,8 @@
+.env
+*.local
+node_modules/
+dist/
+.pio/
+firmware/include/secrets.h
+server/data/
+.DS_Store

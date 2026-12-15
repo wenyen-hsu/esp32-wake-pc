@@ -1,0 +1,41 @@
+// Phase 0 spike: BLE keyboard driven from serial. Proves Bluetooth wakes a sleeping Mac.
+#include <Arduino.h>
+
+#include "ble_keyboard.h"
+#include "secrets.h"
+
+static void help() {
+  Serial.println("commands: status | shift | enter | type <text> | wake <delay_ms> | help");
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  ble_kb::begin("WakeKey");
+  help();
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  String line = Serial.readStringUntil('\n');
+  line.trim();
+  if (line == "status") {
+    Serial.printf("ble connected: %s\n", ble_kb::connected() ? "yes" : "no");
+  } else if (line == "shift") {
+    ble_kb::tapShift();
+  } else if (line == "enter") {
+    ble_kb::pressEnter();
+  } else if (line.startsWith("type ")) {
+    ble_kb::typeText(line.substring(5).c_str());
+  } else if (line.startsWith("wake")) {
+    long wait = line.length() > 5 ? line.substring(5).toInt() : 1500;
+    Serial.printf("wake: shift, wait %ldms, password, enter\n", wait);
+    ble_kb::tapShift();
+    delay(wait);
+    ble_kb::typeText(MAC_PASSWORD);
+    ble_kb::pressEnter();
+    Serial.println("wake: done");
+  } else {
+    help();
+  }
+}
