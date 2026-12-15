@@ -1,0 +1,39 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f1115; --card: #181b22; --line: #272b35; --text: #e8eaf0; --muted: #8a90a0;
+  --accent: #5b8cff; --ok: #3ecf8e; --bad: #ff6b6b; --warn: #f5a524;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+.shell { max-width: 460px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+.shell.narrow { min-height: 100dvh; align-content: center; }
+h1 { font-size: 22px; margin: 4px 2px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.muted { color: var(--muted); margin: 0; font-size: 14px; }
+.error { color: var(--bad); margin: 0; font-size: 14px; }
+button { font: inherit; color: var(--text); background: #232834; border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 48px; cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.big { min-height: 72px; font-size: 20px; border-radius: 16px; }
+button.danger { border-color: #5a2a2f; color: var(--bad); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row { display: flex; align-items: center; justify-content: space-between; }
+.chips { display: flex; gap: 8px; }
+.chip { flex: 1; padding: 10px 0; min-height: 44px; }
+.chip.on { border-color: var(--accent); background: #1d2a4d; }
+.switch { display: flex; gap: 10px; align-items: center; }
+.switch input { width: 22px; height: 22px; accent-color: var(--accent); }
+input[type=number], input.pin { width: 100%; font: inherit; color: var(--text); background: #11141a; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+input.pin { font-size: 28px; letter-spacing: .4em; text-align: center; }
+label { font-size: 14px; color: var(--muted); }
+.status, .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.status li { display: flex; align-items: center; gap: 10px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); flex: none; }
+.dot.ok { background: var(--ok); }
+.log li { font-size: 13px; color: var(--muted); }
+.log li.error { color: var(--bad); }
+.log time { color: #6a7080; margin-right: 6px; font-variant-numeric: tabular-nums; }
+summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 8px; }
