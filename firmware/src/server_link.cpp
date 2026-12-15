@@ -118,6 +118,8 @@ void begin() {
   ws.begin(SERVER_HOST, SERVER_PORT, "/esp");
 }
 
+bool connected() { return ws.isConnected(); }
+
 void loop() {
   ws.loop();
   if (!ws.isConnected()) return;

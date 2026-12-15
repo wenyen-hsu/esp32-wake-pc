@@ -57,7 +57,9 @@ void loop() {
       }
       Serial.printf("scan: %d networks, configured ssid %s\n", n, found ? "FOUND" : "NOT FOUND (5GHz-only or wrong name?)");
     } else if (line == "status") {
-      Serial.printf("wifi=%d ble=%d busy=%d\n", up, ble_kb::connected(), runner::busy());
+      Serial.printf("wifi=%d ip=%s gw=%s rssi=%d ws=%d ble=%d busy=%d server=%s:%d\n", up, WiFi.localIP().toString().c_str(),
+                    WiFi.gatewayIP().toString().c_str(), WiFi.RSSI(), server_link::connected(), ble_kb::connected(),
+                    runner::busy(), SERVER_HOST, (int)SERVER_PORT);
     }
   }
   delay(2);
