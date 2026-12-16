@@ -7,6 +7,7 @@ PLIST="$HOME/Library/LaunchAgents/com.wakepc.hotkey.plist"
 LABEL="com.wakepc.hotkey"
 
 mkdir -p "$(dirname "$BIN")" "$(dirname "$PLIST")"
+install -m 600 WakeKey.terminal "$(dirname "$BIN")/WakeKey.terminal"
 swiftc -O wakekey-hotkey.swift -o "$BIN"
 
 cat > "$PLIST" <<PLIST_EOF
@@ -22,5 +23,12 @@ cat > "$PLIST" <<PLIST_EOF
 PLIST_EOF
 
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
+# bootout returns before launchd finishes unregistering the old job.
+for attempt in 1 2 3 4 5; do
+  if launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null; then
+    break
+  fi
+  sleep 0.5
+done
+launchctl print "gui/$(id -u)/$LABEL" >/dev/null
 echo "Installed. Hotkey: Ctrl+Option+Cmd+T opens a new Terminal window."

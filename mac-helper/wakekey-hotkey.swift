@@ -4,10 +4,12 @@ import AppKit
 import Carbon
 
 func openNewTerminalWindow() {
-    // Opening a folder always creates a new window, even if Terminal is already running.
+    // The dedicated profile closes its own window when the ESP sends exit.
+    let profile = Bundle.main.executableURL!.deletingLastPathComponent()
+        .appendingPathComponent("WakeKey.terminal")
     let task = Process()
     task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-    task.arguments = ["-a", "Terminal", NSHomeDirectory()]
+    task.arguments = ["-a", "Terminal", profile.path]
     try? task.run()
 }
 

@@ -1,14 +1,7 @@
+import { Bluetooth, Wifi } from "lucide-react";
+import { Horizon } from "./Horizon";
 import type { AppState } from "../types";
 import type { Connection } from "../useAppState";
-
-function Dot({ ok, label }: { readonly ok: boolean; readonly label: string }) {
-  return (
-    <li>
-      <span className={`dot ${ok ? "ok" : "bad"}`} aria-hidden="true" />
-      <span>{label}</span>
-    </li>
-  );
-}
 
 export function caffeinateLabel(c: AppState["caffeinate"]): string {
   if (!c.active) return "Caffeinate off";
@@ -17,17 +10,15 @@ export function caffeinateLabel(c: AppState["caffeinate"]): string {
 }
 
 export function StatusCard({ state, connection }: { readonly state: AppState; readonly connection: Connection }) {
-  const { esp, caffeinate } = state;
+  const { esp } = state;
+  const live = connection === "live";
   return (
-    <section className="card" aria-label="Status">
-      <h2>Status</h2>
-      <ul className="status">
-        <Dot ok={connection === "live"} label={connection === "live" ? "Live updates" : "Reconnecting…"} />
-        <Dot ok={esp.online} label={esp.online ? "ESP online" : "ESP offline"} />
-        <Dot ok={esp.ble} label={esp.ble ? "Bluetooth linked to Mac" : "Bluetooth not linked"} />
-        <Dot ok={caffeinate.active} label={caffeinateLabel(caffeinate)} />
-      </ul>
-      {esp.busy && <p className="muted">Typing on the Mac…</p>}
+    <section className="card device" aria-label="Status">
+      <Horizon />
+      <div className="status" role="status">
+        <span className={live && esp.online ? "ok" : "warn"}><Wifi />{!live ? "ESP unknown" : esp.online ? "ESP online" : "ESP offline"}</span>
+        <span className={live && esp.ble ? "ok" : "warn"}><Bluetooth />{!live ? "Bluetooth unknown" : esp.ble ? "Bluetooth linked to Mac" : "Bluetooth not linked"}</span>
+      </div>
     </section>
   );
 }

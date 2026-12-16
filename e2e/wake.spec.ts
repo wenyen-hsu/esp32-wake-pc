@@ -77,3 +77,19 @@ test("saved settings change what Wake sends", async ({ page }) => {
   expect(received[0].params.seconds).toBe(45 * 60);
   ws.close();
 });
+
+test("phone controls fit narrow screens and stay usable at larger widths", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("PIN").waitFor();
+  await page.screenshot({ path: "test-results/pin.png" });
+  await signIn(page);
+  const { ws } = await connectEsp();
+  await expect(page.getByText("ESP online")).toBeVisible();
+  for (const width of [320, 375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.getByRole("button", { name: "Start now" })).toBeInViewport();
+    if (width === 375) await page.screenshot({ path: "test-results/online.png" });
+  }
+  ws.close();
+});

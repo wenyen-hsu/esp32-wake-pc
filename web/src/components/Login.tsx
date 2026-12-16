@@ -1,3 +1,5 @@
+import { Horizon } from "./Horizon";
+import { LockKeyhole, Sunrise } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "../api";
 
@@ -24,15 +26,16 @@ export function Login({ onSuccess }: { readonly onSuccess: () => void }) {
   return (
     <main className="shell narrow">
       <form className="card" onSubmit={submit}>
-        <h1>Wake Mac</h1>
+        <Horizon />
+        <h1><Sunrise />Wake Mac</h1>
         <label htmlFor="pin">PIN</label>
         <input
-          id="pin" className="pin" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+          type="password" placeholder="••••••" id="pin" className="pin" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
           pattern="\d{6}" value={pin} autoFocus
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
         />
         {error && <p role="alert" className="error">{error}</p>}
-        <button className="primary" disabled={busy || pin.length !== 6}>Unlock</button>
+        <button className="primary" disabled={busy || pin.length !== 6}><LockKeyhole />{busy ? "Unlocking…" : "Unlock"}</button>
       </form>
     </main>
   );

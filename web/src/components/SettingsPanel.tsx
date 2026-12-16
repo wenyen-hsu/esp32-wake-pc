@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { api, ApiError } from "../api";
 import type { Delays, Settings } from "../types";
@@ -28,7 +29,7 @@ export function SettingsPanel({ settings }: { readonly settings: Settings }) {
 
   return (
     <details className="card">
-      <summary>Defaults &amp; timing</summary>
+      <summary><SlidersHorizontal />Defaults &amp; timing</summary>
       <label className="switch">
         <input
           type="checkbox" checked={draft.caffeinateOnWake}

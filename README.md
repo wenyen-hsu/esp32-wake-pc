@@ -9,7 +9,7 @@ served over Tailscale. See `docs/PLAN.md` for the design.
 - `server/` Bun + TypeScript (`bun test`). ESP connects out over WebSocket `/esp`.
 - `web/` React + Vite (`bun run test`, `bun run build`).
 - `e2e/` Playwright with a simulated ESP (`bunx playwright test`).
-- `mac-helper/` installs the Ctrl+Option+Cmd+T "open Terminal" hotkey the ESP presses (`./mac-helper/install.sh`, `uninstall.sh` to remove).
+- `mac-helper/` installs the Ctrl+Option+Cmd+T "open Terminal" hotkey the ESP presses (`./mac-helper/install.sh`, `uninstall.sh` to remove). The shortcut opens a dedicated WakeKey Terminal profile. Each command ends with `exit`, so its window closes immediately while background tasks such as `caffeinate` continue. Your default Terminal profile stays unchanged.
 - `deploy/deploy.sh` rsync + `docker compose up` on `homeserver` + `tailscale serve --https=8443`.
 
 ## Setup

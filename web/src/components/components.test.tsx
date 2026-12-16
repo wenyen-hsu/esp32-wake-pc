@@ -61,9 +61,11 @@ describe("Actions", () => {
     await userEvent.click(screen.getByRole("button", { name: "Wake Mac" }));
     expect(apiMock.wake).toHaveBeenLastCalledWith({ caffeinate: true, minutes: 240 });
     await userEvent.click(screen.getByLabelText("Run caffeinate"));
-    expect(screen.getByRole("button", { name: "30m" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "30m" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start now" }));
+    expect(apiMock.caffeinate).toHaveBeenCalledWith(30);
     await userEvent.click(screen.getByRole("button", { name: "Wake Mac" }));
-    expect(apiMock.wake).toHaveBeenLastCalledWith({ caffeinate: false, minutes: 240 });
+    expect(apiMock.wake).toHaveBeenLastCalledWith({ caffeinate: false, minutes: 30 });
   });
 
   test("sleep and stop call their endpoints", async () => {
