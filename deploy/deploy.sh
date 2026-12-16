@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the server+UI to the home server (ssh host "homeserver") and publish it on the tailnet.
+# Deploy the server+UI to the home server (ssh host "homeserver", override with DEPLOY_HOST) and publish it on the tailnet.
 # Only ESP_TOKEN and UI_PIN are copied from the local .env (never the Wi-Fi or Mac passwords).
 set -euo pipefail
 HOST="${DEPLOY_HOST:-homeserver}"
