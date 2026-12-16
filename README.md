@@ -49,7 +49,7 @@ sequenceDiagram
     opt "Keep awake" is on
         E->>M: Ctrl+Opt+Cmd+T (hotkey from mac-helper)
         M->>M: opens a WakeKey Terminal window
-        E->>M: caffeinate -dimsu -t 3600 ... & disown; exit
+        E->>M: types the caffeinate command + Enter
     end
     E-->>S: done
     S-->>You: live status over SSE
