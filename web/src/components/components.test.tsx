@@ -68,6 +68,13 @@ describe("Actions", () => {
     expect(apiMock.wake).toHaveBeenLastCalledWith({ caffeinate: false, minutes: 30 });
   });
 
+  test("offers a 10 minute preset", async () => {
+    render(<Actions state={base} />);
+    await userEvent.click(screen.getByRole("button", { name: "10m" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start now" }));
+    expect(apiMock.caffeinate).toHaveBeenCalledWith(10);
+  });
+
   test("sleep and stop call their endpoints", async () => {
     render(<Actions state={base} />);
     await userEvent.click(screen.getByRole("button", { name: "Sleep Mac" }));

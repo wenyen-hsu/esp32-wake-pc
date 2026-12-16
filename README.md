@@ -108,7 +108,7 @@ flowchart TB
 |---|---|
 | `firmware/` | ESP32-C3 firmware (Arduino + NimBLE). `lib/sequences` is pure logic that builds the key steps, unit-tested natively with `pio test -e native`. |
 | `server/` | Bun + TypeScript. PIN login, signed session cookies, the single-ESP hub, settings persistence, SSE live updates. `bun test`. |
-| `web/` | Mobile-first React UI: status card, Wake / Sleep, keep-awake presets (30m, 1h, 2h, 4h, ∞), delay settings, live log. |
+| `web/` | Mobile-first React UI: status card, Wake / Sleep, keep-awake presets (10m, 30m, 1h, 2h, 4h, ∞), delay settings, live log. |
 | `e2e/` | Playwright tests running the real server with a simulated ESP. |
 | `mac-helper/` | Swift LaunchAgent that registers the Ctrl+Option+Cmd+T hotkey and a dedicated "WakeKey" Terminal profile that closes on exit. |
 | `deploy/` | Optional script to rsync the project to a home server and publish it with Tailscale Serve. |
@@ -186,7 +186,7 @@ Visit `https://<your-server>.<your-tailnet>.ts.net:8443`, enter the PIN, and add
 |---|---|
 | **Wake Mac** | Wakes and unlocks the Mac. Waits up to 10 s for the Mac to reconnect over Bluetooth first. |
 | **Sleep Mac** | Stops caffeinate and puts the Mac to sleep. |
-| **Keep awake** | Choose a duration (30m / 1h / 2h / 4h / until stopped) and whether Wake starts it. You can also start or stop it on its own. |
+| **Keep awake** | Choose a duration (10m / 30m / 1h / 2h / 4h / until stopped) and whether Wake starts it. You can also start or stop it on its own. |
 | **Settings** | Defaults for keep-awake and the timing of each step. Slow Mac? Increase the delays. |
 | **Log** | Live feed of what the ESP is doing. |
 

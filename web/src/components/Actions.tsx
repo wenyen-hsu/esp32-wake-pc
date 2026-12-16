@@ -5,7 +5,7 @@ import { api, ApiError } from "../api";
 import type { AppState } from "../types";
 
 const PRESETS: readonly { readonly label: string; readonly minutes: number }[] = [
-  { label: "30m", minutes: 30 }, { label: "1h", minutes: 60 }, { label: "2h", minutes: 120 },
+  { label: "10m", minutes: 10 }, { label: "30m", minutes: 30 }, { label: "1h", minutes: 60 }, { label: "2h", minutes: 120 },
   { label: "4h", minutes: 240 }, { label: "∞", minutes: 0 },
 ];
 
