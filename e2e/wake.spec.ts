@@ -43,10 +43,10 @@ test("login, wake with caffeinate, sleep, and live status from the ESP", async (
   await expect(page.getByText("ESP online")).toBeVisible();
   await expect(page.getByText("Bluetooth linked to Mac")).toBeVisible();
 
-  await page.getByRole("button", { name: "2h" }).click();
+  await page.getByRole("button", { name: "4h" }).click();
   await page.getByRole("button", { name: "Wake Mac" }).click();
   await expect(page.getByText(/Caffeinate on until/)).toBeVisible();
-  expect(received[0]).toMatchObject({ type: "wake", params: { caffeinate: true, seconds: 7200 } });
+  expect(received[0]).toMatchObject({ type: "wake", params: { caffeinate: true, seconds: 14400 } });
   await expect(page.getByText("wake done")).toBeVisible();
 
   await page.getByRole("button", { name: "Sleep Mac" }).click();
