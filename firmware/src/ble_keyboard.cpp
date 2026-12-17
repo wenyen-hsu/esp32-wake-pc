@@ -50,7 +50,13 @@ void sendReport(uint8_t mods, uint8_t key) {
   if (!isConnected || !input) return;
   uint8_t report[8] = {mods, 0, key, 0, 0, 0, 0, 0};
   input->setValue(report, sizeof(report));
-  input->notify();
+  // notify() fails when the stack is out of buffers (Wi-Fi shares the radio); a lost report is a lost
+  // keystroke, so retry briefly instead of dropping it.
+  for (int attempt = 0; attempt < 20 && isConnected; attempt++) {
+    if (input->notify()) return;
+    delay(10);
+  }
+  Serial.println("[ble] report dropped after retries");
 }
 
 void tap(uint8_t mods, uint8_t key, uint16_t holdMs) {
@@ -80,6 +86,7 @@ void begin(const char *name) {
   adv->setMinInterval(32);     // 20 ms: lets the Mac find us quickly after sleep or a drop
   adv->setMaxInterval(48);     // 30 ms
   adv->addServiceUUID(hid.getHidService()->getUUID());
+  adv->setName(name);  // NimBLE 2.x does not advertise the name by default; macOS hides unnamed devices
   adv->start();
   Serial.printf("[ble] advertising as '%s'\n", name);
 }

@@ -24,6 +24,7 @@ for k in KEYS:
     else:
         out.append(f"#define {k} {c_str(v)}")
 dest = os.path.join(env["PROJECT_DIR"], "include", "secrets.h")  # noqa: F821
+os.makedirs(os.path.dirname(dest), exist_ok=True)
 new = "\n".join(out) + "\n"
 if not os.path.exists(dest) or open(dest, encoding="utf-8").read() != new:
     open(dest, "w", encoding="utf-8").write(new)

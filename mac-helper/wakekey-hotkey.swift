@@ -3,7 +3,15 @@
 import AppKit
 import Carbon
 
+// The ESP types blindly with US key codes. With a Chinese (or any non-Latin) input method active the
+// command would turn into composed characters, so switch to the ASCII keyboard layout first.
+func selectAsciiInputSource() {
+    guard let ascii = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue() else { return }
+    TISSelectInputSource(ascii)
+}
+
 func openNewTerminalWindow() {
+    selectAsciiInputSource()
     // The dedicated profile closes its own window when the ESP sends exit.
     let profile = Bundle.main.executableURL!.deletingLastPathComponent()
         .appendingPathComponent("WakeKey.terminal")
